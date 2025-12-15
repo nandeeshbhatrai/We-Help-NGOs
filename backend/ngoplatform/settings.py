@@ -13,12 +13,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-dev-key-change-in-production'
+# In production, set DJANGO_SECRET_KEY in the environment.
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-dev-key-change-in-production',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Control DEBUG via DJANGO_DEBUG environment variable (default: True for dev).
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['*']
+# Comma-separated list of allowed hosts in DJANGO_ALLOWED_HOSTS.
+# Example for Render: "localhost,127.0.0.1,your-backend.onrender.com"
+ALLOWED_HOSTS = os.environ.get(
+    'DJANGO_ALLOWED_HOSTS',
+    'localhost,127.0.0.1',
+).split(',')
 
 
 # Application definition
@@ -124,6 +134,16 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
+
+# Allow adding extra origins via environment variable, e.g.
+# DJANGO_CORS_ALLOWED_ORIGINS="https://your-site.netlify.app"
+extra_cors_origins = os.environ.get('DJANGO_CORS_ALLOWED_ORIGINS')
+if extra_cors_origins:
+    CORS_ALLOWED_ORIGINS += [
+        origin
+        for origin in extra_cors_origins.split(',')
+        if origin.strip()
+    ]
 
 CORS_ALLOW_CREDENTIALS = True
 
